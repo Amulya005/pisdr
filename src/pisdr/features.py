@@ -10,7 +10,7 @@ FEATURES_SYNTHETIC = ["scheduled_days", "port_congestion", "disruption_window",
 def add_time_features(df):
     df = df.copy()
     df["month"] = df["order_date"].dt.month
-    df["dow"] = df["order_date"].dt.dayofweek
+    df["dow"] = df["order_date"].dt.day_of_week
     return df
 
 

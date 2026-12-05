@@ -58,7 +58,7 @@ def main():
     df["est_lead_days"] = (df["order_estimated_delivery_date"]
                            - df["order_purchase_timestamp"]).dt.total_seconds() / 86400
     df["month"] = df["order_purchase_timestamp"].dt.month
-    df["dow"] = df["order_purchase_timestamp"].dt.dayofweek
+    df["dow"] = df["order_purchase_timestamp"].dt.day_of_week
     df["hour"] = df["order_purchase_timestamp"].dt.hour
     df = df.sort_values("order_purchase_timestamp").reset_index(drop=True)
     log(f"orders: {len(df):,} | late rate {df['late'].mean():.3f} | "
