@@ -88,3 +88,80 @@ def expected_calibration_error(y_true, probs, bins=10):
         if mask.sum() > 0:
             ece += mask.mean() * abs(y_true[mask].mean() - probs[mask].mean())
     return float(ece)
+
+
+def top_k_membership_probs(scores, k):
+    """Probability that each row belongs to a top-k-by-score list when
+    ties at the k-th largest value are broken UNIFORMLY AT RANDOM: 1 for
+    rows strictly above the threshold value, m/t for the t rows tied at
+    it (m = slots remaining after the strictly-above rows), 0 below.
+    Discrete scores (e.g. a simulator cost driven by a 5-value units
+    column) can tie thousands of rows at the boundary; a single arbitrary
+    tie-break would manufacture whatever overlap it happened to pick, so
+    ranking comparisons in this project are stated in terms of these
+    membership probabilities instead."""
+    scores = np.asarray(scores, dtype=float)
+    if scores.size == 0:
+        raise ValueError("scores must not be empty")
+    if not np.all(np.isfinite(scores)):
+        raise ValueError("scores must be finite (no NaN or inf)")
+    if not isinstance(k, (int, np.integer)) or not 1 <= k <= len(scores):
+        raise ValueError("k must be an int in [1, len(scores)]")
+    thr = np.sort(scores)[::-1][k - 1]
+    above = scores > thr
+    tied = scores == thr
+    m = int(k - above.sum())
+    probs = np.where(above, 1.0, 0.0)
+    if tied.any():
+        probs = np.where(tied, m / tied.sum(), probs)
+    return probs
+
+
+def top_k_overlap(scores_a, scores_b, frac=0.10):
+    """Tie-aware overlap of two top-frac rankings over the SAME rows
+    (H3's design: one ranking by simulator impact, one by classifier
+    risk). k = ceil(frac * n); both lists have exactly k slots.
+
+    Returns a dict:
+    - overlap_expected: E|A and B| / k under independent uniform random
+      tie-breaking of both lists - exactly sum_i pA_i * pB_i / k with
+      p from top_k_membership_probs. This is the headline statistic:
+      it does not depend on any arbitrary ordering of tied rows.
+    - overlap_stable: the overlap of the two lists under one fixed
+      deterministic (stable-sort) tie-break - reported so the
+      tie-break sensitivity is visible, never used as the verdict.
+    - overlap_inclusive / inclusive sizes: lists defined by score >=
+      the k-th value (ALL tied rows in), overlap as |A and B| / |A|.
+    - per-list threshold value, strictly-above and tied counts.
+    """
+    a = np.asarray(scores_a, dtype=float)
+    b = np.asarray(scores_b, dtype=float)
+    if len(a) != len(b):
+        raise ValueError("score vectors must have the same length")
+    if len(a) == 0:
+        raise ValueError("score vectors must not be empty")
+    if not 0.0 < frac < 1.0:
+        raise ValueError("frac must be in (0, 1)")
+    n = len(a)
+    k = int(np.ceil(frac * n))
+    pa = top_k_membership_probs(a, k)
+    pb = top_k_membership_probs(b, k)
+    top_a = set(np.argsort(-a, kind="stable")[:k].tolist())
+    top_b = set(np.argsort(-b, kind="stable")[:k].tolist())
+    thr_a = np.sort(a)[::-1][k - 1]
+    thr_b = np.sort(b)[::-1][k - 1]
+    inc_a = a >= thr_a
+    inc_b = b >= thr_b
+    return {
+        "n": n, "k": k,
+        "overlap_expected": float((pa * pb).sum() / k),
+        "overlap_stable": float(len(top_a & top_b) / k),
+        "overlap_inclusive": float((inc_a & inc_b).sum() / inc_a.sum()),
+        "inclusive_size_a": int(inc_a.sum()),
+        "inclusive_size_b": int(inc_b.sum()),
+        "threshold_a": float(thr_a), "threshold_b": float(thr_b),
+        "n_above_a": int((a > thr_a).sum()),
+        "n_tied_a": int((a == thr_a).sum()),
+        "n_above_b": int((b > thr_b).sum()),
+        "n_tied_b": int((b == thr_b).sum()),
+    }

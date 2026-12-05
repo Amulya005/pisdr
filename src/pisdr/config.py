@@ -24,7 +24,8 @@ DEFAULTS = {
     "experiment": {"seed": 42, "test_frac": 0.25, "cal_frac": 0.20,
                    "rolling_splits": 3},
     "model": {"name": "hist_gradient_boosting", "max_iter": 300,
-              "threshold": 0.5, "conformal_alpha": 0.10},
+              "threshold": 0.5, "conformal_alpha": 0.10,
+              "mondrian_min_cal_size": 50},
     "training": {"artifact_dir": "models", "model_filename": "model.joblib",
                  "metadata_filename": "metadata.json", "schema_version": 1},
     "simulator": {"daily_demand": 25.0, "safety_stock": 120.0, "delay_days": 6,
@@ -52,6 +53,10 @@ def _validate(cfg):
         (0 <= mdl["threshold"] <= 1, "model.threshold must be in [0, 1]"),
         (0 < mdl["conformal_alpha"] < 1,
          "model.conformal_alpha must be in (0, 1)"),
+        (isinstance(mdl["mondrian_min_cal_size"], int)
+         and not isinstance(mdl["mondrian_min_cal_size"], bool)
+         and mdl["mondrian_min_cal_size"] >= 1,
+         "model.mondrian_min_cal_size must be a positive int"),
         (isinstance(cfg["training"]["schema_version"], int)
          and cfg["training"]["schema_version"] >= 1,
          "training.schema_version must be a positive int"),

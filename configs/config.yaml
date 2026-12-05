@@ -16,6 +16,10 @@ model:
   max_iter: 300
   threshold: 0.5
   conformal_alpha: 0.10
+  # Mondrian (group-conditional) conformal: minimum calibration rows a
+  # group needs for its own threshold; smaller groups fall back to the
+  # pooled threshold (see pisdr.uncertainty.mondrian_thresholds).
+  mondrian_min_cal_size: 50
 
 training:
   artifact_dir: models
