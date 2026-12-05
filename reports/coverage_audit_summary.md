@@ -62,3 +62,17 @@ differ from First Class in more than the label. Small groups (n < 200)
 are reported in the CSV but not judged. Multiple comparisons: with 76
 groups, some CI exclusions are expected by chance - the findings above
 rest on effect size (gaps of -0.13 and -0.29), not on flag counts.
+
+## Completion addendum (Dec 5, 2026) - the Mondrian phase was run
+The "future phase" named in point 3 above has been implemented and
+evaluated on this same untouched test period
+(reports/mondrian_summary.md, reports/mondrian_audit.csv,
+scripts/run_mondrian_audit.py). Headline outcomes: Second Class
+0.768 -> 0.902 (CI includes 0.90) at mean set size 1.03 -> 1.52;
+p<0.3 risk band 0.594 -> 0.890; First Class over-coverage removed
+(0.950 -> 0.894) at the cost of 6.5% empty sets; Same Day is NOT
+repaired (0.938 -> 0.882, CI still excludes 0.90) - within-group
+calibration-to-test shift survives Mondrian. Overall coverage 0.900
+at +3.1% mean set size (Shipping Mode grouping). The findings above
+stand as the pooled-method record; the addendum is the remedy's
+measured result, including where the remedy fails.

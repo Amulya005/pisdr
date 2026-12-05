@@ -109,3 +109,15 @@ no-action $195,824). Regret is still positive in 20/36 scenarios - the
 oracle headroom is narrowed, not closed. H2's rejection stands for the
 set-membership policy as defined; the expected-cost result is a
 decision-layer redesign, not a rehabilitation of H2.
+
+## Completion addendum (Dec 5, 2026) - H3 is now tested
+The hypothesis status list above records H3 as untested; that is now
+superseded. H3 was tested on the untouched temporal test period
+(reports/h3_summary.md, reports/h3_overlap.csv,
+scripts/run_h3_test.py): the simulator's top-decile high-impact list
+overlaps the classifier's top-decile risk list by 0.099 (ex-ante
+expected impact, 95% CI 0.090-0.108) and 0.180 (realized impact) -
+both far below the 70% bound, with Spearman(risk, expected impact)
+= -0.022. **H3 SUPPORTED.** The classifier's top decile holds only
+18.0% of the test period's total realized avertable cost. H1 and H2
+statuses are unchanged by this addendum.

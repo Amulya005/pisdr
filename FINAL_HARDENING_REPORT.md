@@ -178,12 +178,14 @@ recall 0.549, F1 0.660 (TP 13,537 / FP 2,821 / TN 17,656 / FN 11,119).
 ```bash
 pip install -r requirements-lock.txt
 pip install -r requirements-api.txt
-python -m pytest tests/ -q                 # 70 passed
+python -m pytest tests/ -q                 # 84 passed (70 at the hardening pass; +14 in the completion pass, see §11)
 python scripts/train_model.py              # writes models/{model.joblib,metadata.json}
 uvicorn pisdr.api:app --app-dir src        # /health /model /predict (needs data/raw CSV)
 python scripts/run_dataco_experiment.py    # headline DataCo results
 python scripts/run_sensitivity.py          # RQ1 + 36-scenario grid
 python scripts/run_coverage_audit.py       # subgroup coverage audit
+python scripts/run_mondrian_audit.py       # Mondrian (group-conditional) conformal audit (completion pass)
+python scripts/run_h3_test.py              # H3: impact vs risk top-decile overlap (completion pass)
 python scripts/run_olist_validation.py     # external replication
 streamlit run src/pisdr/dashboard.py
 ```
@@ -192,10 +194,13 @@ are gitignored and must be supplied locally, as before.
 
 ## 9. Remaining limitations (honest)
 
-- Subgroup undercoverage is documented, not fixed: Mondrian
-  (group-conditional) conformal calibration remains future work, as the
-  coverage audit itself specifies. Second Class still sits at 0.768.
-- H3 remains untested (unchanged from before).
+- Subgroup undercoverage: FIXED in the completion pass (see §11) -
+  Mondrian (group-conditional) conformal calibration is implemented
+  and evaluated: Second Class 0.768 -> 0.902. One residual failure
+  remains and is documented there: Same Day shipping sits at 0.882
+  under Mondrian (within-group calibration-to-test shift).
+- H3: TESTED in the completion pass (see §11) - SUPPORTED
+  (top-decile overlap 0.099 ex-ante / 0.180 realized vs < 0.70).
 - The simulator's structural simplifications (independence across
   shipments, constant demand, uniform delays) remain; effectiveness is
   now parameterized but not estimated from data - no real-world savings
@@ -204,7 +209,8 @@ are gitignored and must be supplied locally, as before.
   (independence / max / copula), not modeled directly.
 - CI is defined but has not run on GitHub from this environment (no
   GitHub authentication available here); it runs the same commands
-  executed locally for this report.
+  executed locally for this report. [Superseded: see §11 - the branch
+  has since been pushed, PR #1 opened, and CI runs green on GitHub.]
 - The DataCo raw CSV contains quasi-identifiers; only direct
   identifiers are dropped at load.
 
@@ -236,3 +242,96 @@ gh pr create --base main --head feature/pisdr-final-hardening \
 ```
 
 Do not merge without Rohit's approval (per the assignment).
+
+## 11. Completion addendum (Dec 5, 2026)
+
+The two items §9 left open - Mondrian conformal and H3 - are now done,
+at the owner's direction ("complete the total project"). §10's blocked
+delivery was also resolved in the interim: the branch is pushed, PR #1
+is open against main, and CI runs green on GitHub (verified via
+`gh run list`: successful CI runs on this branch, Dec 5, 2026). The PR
+remains unmerged, awaiting the owner's approval.
+
+### 11.1 Mondrian (group-conditional) conformal - COMPLETED
+
+Implemented in pisdr.uncertainty (mondrian_thresholds,
+mondrian_prediction_sets, mondrian_classify_sets,
+coverage_by_group_mondrian) using the identical finite-sample rank
+method as the pooled path. Small-group policy, explicit: groups with
+fewer than model.mondrian_min_cal_size (50, new config key) calibration
+rows fall back to the pooled threshold and are flagged; groups unseen
+in calibration are scored with the pooled threshold. Evaluated on the
+same untouched test period with the same model as the pooled audit
+(reports/mondrian_summary.md, reports/mondrian_audit.csv,
+scripts/run_mondrian_audit.py); the pooled column reproduces the
+Improvement A audit exactly.
+
+Shipping Mode (nominal 0.90): Second Class 0.768 -> **0.902** (CI
+0.896-0.908, includes nominal) at mean set size 1.03 -> 1.52 (uncertain
+share 2.7% -> 52.2%); First Class 0.950 -> 0.894 (over-coverage
+removed; 6.5% empty sets at q=0.181); Standard Class 0.921 -> 0.902;
+**Same Day NOT repaired: 0.938 -> 0.882 (CI 0.869-0.895 still excludes
+0.90)** - its own threshold is lower than pooled and its within-group
+distribution shifted between calibration and test. Overall 0.896 ->
+0.900 at mean set size 1.516 -> 1.563 (+3.1%).
+
+Risk bands: p<0.3 0.594 -> **0.890** (CI 0.859-0.915 includes nominal;
+set size 1.00 -> 1.76); 0.3-0.5 0.926 -> 0.900; 0.5-0.7 0.819 -> 0.915
+(slight over-coverage, CI excludes nominal on the high side);
+p>=0.7 0.858 -> 0.896. Overall 0.899 at set size 1.538 (+1.5%).
+No group fell back: smallest calibration group is the p<0.3 band (424).
+
+### 11.2 H3 - COMPLETED, SUPPORTED
+
+H3 (docs/01): the impact simulator's top-decile high-impact shipments
+overlap the classifier's top-decile risk list by <70%. Tested on the
+untouched test period (n=45,133, k=4,514) with the same leakage-safe
+model (reports/h3_summary.md, reports/h3_overlap.csv,
+scripts/run_h3_test.py). Both impact scores tie massively at the
+decile boundary (expected: 4,076 rows tied at the threshold; realized:
+2,700), so the headline statistic is the exact expected overlap under
+uniform random tie-breaking (new pisdr.evaluate.top_k_overlap);
+stable-order and threshold-inclusive variants agree within 0.004.
+
+- Primary (ex-ante expected_avertable_cost): overlap **0.099**, Wilson
+  CI (0.090, 0.108); Spearman(risk, impact) = **-0.022**.
+- Secondary (realized avertable_cost, ex-post): overlap **0.180**, CI
+  (0.169, 0.191); Spearman +0.168.
+- The classifier's top decile holds only **18.0%** of the test
+  period's total realized avertable cost.
+
+Verdict: **H3 SUPPORTED** under both definitions, far below the 0.70
+bound. Hypothesis ledger now stands at: H1 strong form not supported
+(small ~0.022 inflation exists), H2 rejected (0/36), H3 supported,
+H4/H5 partially exercised with no dominance claim surviving.
+
+### 11.3 Tests and commits
+
+Full suite after this pass: **84 passed, 0 failed** - the 70
+pre-existing tests pass unmodified, plus 14 new (tests/test_mondrian.py:
+single-group equivalence with pooled, small-group fallback, +inf
+in-group rank convention, single-class group, unseen group,
+pooled-fails/Mondrian-fixes construction, classify/sets consistency,
+input validation, coverage-table sources; tests/test_topk_overlap.py:
+membership-probability accounting, hand-computed tie blocks, all-tied
+degeneracy, validation). No pre-existing test was changed.
+
+Completion-pass commits on feature/pisdr-final-hardening:
+- 647539d - Mondrian conformal + tie-aware top-k overlap machinery
+  (library, config key, 14 tests).
+- 223985b - Mondrian audit on the real DataCo pipeline
+  (script + reports/mondrian_audit.csv).
+- 00029d6 - H3 test (script + reports/h3_overlap.csv).
+- (this commit) - summaries, audit/methodology addenda, this §11.
+
+### 11.4 What remains open after this pass
+
+- Same Day shipping under-coverage under Mondrian (-0.018): a
+  within-group shift problem; the honest mitigations (rolling
+  recalibration, time-decayed calibration weights) change the
+  calibration design and are future work, not silent fixes.
+- First Class empty-set rate of 6.5% under Mondrian: policy layers
+  must handle empty sets explicitly (already the documented rule).
+- The §9 items not touched by this pass stand as written: simulator
+  structural simplifications, lot-level probability aggregation,
+  quasi-identifiers in the raw CSV.

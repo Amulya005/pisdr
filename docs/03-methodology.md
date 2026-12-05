@@ -67,6 +67,15 @@ reaches 0.921 only via 77.3% both-class sets. Marginal conformal coverage
 does not imply conditional coverage; group-conditional (Mondrian)
 calibration is the motivated future phase.
 
+Completion addendum (Dec 5, 2026): that phase has been run - see
+reports/mondrian_summary.md. Mondrian calibration on the same split
+repairs Second Class (0.768 -> 0.902) and the p<0.3 band (0.594 ->
+0.890) at +1.5% to +3.1% overall mean set size, removes First Class
+over-coverage (with a 6.5% empty-set side effect), and does NOT repair
+Same Day (0.938 -> 0.882; within-group shift). H3, untested until now,
+was also tested: reports/h3_summary.md - SUPPORTED (top-decile overlap
+0.099 ex-ante / 0.180 realized, vs the <70% prediction).
+
 ## Improvements B-J (Nov 26, 2026)
 See reports/improvements_summary.md for the consolidated results and
 docs/04-causal-assessment.md for the Improvement G verdict (causal
