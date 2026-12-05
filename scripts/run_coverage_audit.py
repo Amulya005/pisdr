@@ -15,11 +15,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.pipeline import Pipeline
 
+from pisdr.config import load_config
+from pisdr.models import build_dataco_model
 from pisdr.data import load_dataco, clean_dataco, TARGET
-from pisdr.features import dataco_preprocessor, FEATURES_DATACO, add_time_features
+from pisdr.features import FEATURES_DATACO, add_time_features
 from pisdr.splits import temporal_train_cal_test
 from pisdr.uncertainty import conformal_threshold, empirical_coverage, coverage_by_group
 
@@ -27,14 +27,15 @@ t0 = time.time()
 def log(*a): print(f"[{time.time()-t0:6.1f}s]", *a, flush=True)
 
 def main():
-    df = add_time_features(clean_dataco(load_dataco("data/raw/DataCoSupplyChainDataset.csv")))
+    cfg = load_config()
+    df = add_time_features(clean_dataco(load_dataco(cfg["data"]["dataco_path"])))
     train, cal, test = temporal_train_cal_test(df)
-    model = Pipeline([("prep", dataco_preprocessor()),
-                      ("gb", HistGradientBoostingClassifier(max_iter=300, random_state=42))])
+    model = build_dataco_model(seed=cfg["experiment"]["seed"],
+                               max_iter=cfg["model"]["max_iter"])
     model.fit(train[FEATURES_DATACO], train[TARGET])
     p_cal = model.predict_proba(cal[FEATURES_DATACO])[:, 1]
     p_test = model.predict_proba(test[FEATURES_DATACO])[:, 1]
-    q = conformal_threshold(p_cal, cal[TARGET].to_numpy(), alpha=0.10)
+    q = conformal_threshold(p_cal, cal[TARGET].to_numpy(), alpha=cfg["model"]["conformal_alpha"])
     y = test[TARGET].to_numpy()
     log(f"q={q:.3f} | overall test coverage {empirical_coverage(p_test, y, q):.3f} "
         f"(nominal 0.90) | n={len(test):,}")

@@ -19,10 +19,16 @@ def temporal_split(df, date_col="order_date", test_frac=0.25):
     (they all land on the later side). max(train date) < min(test date)
     holds strictly."""
     df = df.sort_values(date_col).reset_index(drop=True)
+    if len(df) < 2:
+        raise ValueError("temporal_split needs at least 2 rows")
     cut = int(len(df) * (1 - test_frac))
     boundary = df[date_col].iloc[cut]
     train = df[df[date_col] < boundary].copy()
     test = df[df[date_col] >= boundary].copy()
+    if len(train) == 0 or len(test) == 0:
+        raise ValueError(
+            "temporal split produced an empty partition (all rows may share "
+            "one timestamp, or test_frac is too extreme for this data)")
     return train, test
 
 
@@ -35,6 +41,8 @@ def temporal_train_cal_test(df, date_col="order_date", cal_frac=0.20, test_frac=
     therefore approximate rather than exact fractions."""
     df = df.sort_values(date_col).reset_index(drop=True)
     n = len(df)
+    if n < 3:
+        raise ValueError("temporal_train_cal_test needs at least 3 rows")
     test_start = int(n * (1 - test_frac))
     cal_start = int(test_start * (1 - cal_frac / (1 - test_frac)))
     cal_boundary = df[date_col].iloc[cal_start]
@@ -42,6 +50,14 @@ def temporal_train_cal_test(df, date_col="order_date", cal_frac=0.20, test_frac=
     train = df[df[date_col] < cal_boundary].copy()
     cal = df[(df[date_col] >= cal_boundary) & (df[date_col] < test_boundary)].copy()
     test = df[df[date_col] >= test_boundary].copy()
+    empty = [name for name, part in
+             (("train", train), ("calibration", cal), ("test", test))
+             if len(part) == 0]
+    if empty:
+        raise ValueError(
+            f"temporal split produced empty partition(s): {empty} "
+            "(too few distinct timestamps for the requested fractions, or "
+            "one timestamp dominates the data)")
     return train, cal, test
 
 
@@ -51,6 +67,10 @@ def rolling_origin_splits(df, date_col="order_date", n_splits=3, test_frac=0.15)
     df = df.sort_values(date_col).reset_index(drop=True)
     n = len(df)
     test_n = int(n * test_frac)
+    if test_n < 1 or n_splits * test_n >= n:
+        raise ValueError(
+            "rolling_origin_splits: n_splits * test_frac leaves no training "
+            f"rows (n={n}, n_splits={n_splits}, test_frac={test_frac})")
     folds = []
     for k in range(n_splits):
         test_end = n - (n_splits - 1 - k) * test_n

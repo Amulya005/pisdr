@@ -12,9 +12,31 @@
   expedites exactly when the expedite cost is LOWER than the stockout cost
   it averts. Under the simulator's independence assumption this is the true
   minimum-cost action set, so decision regret against it is well defined.
+- expected_cost: the oracle's rule applied to PREDICTIONS instead of known
+  outcomes (the decision-layer redesign the sensitivity report defined as
+  the next iteration): expedite iff
+      p_late * expedite_effectiveness * E[avertable cost | late]
+          > expedite_cost,
+  with the expectation taken exactly over the simulator's delay
+  distribution (simulator.expected_avertable_cost). No threshold on the
+  probability itself and no use of prediction-set membership.
 """
 import numpy as np
-from .simulator import simulate_impacts, shipment_outcomes
+from .simulator import (expected_avertable_cost, simulate_impacts,
+                        shipment_outcomes)
+
+_SIM_COST_KEYS = ("daily_demand", "safety_stock", "delay_days",
+                  "stockout_cost_per_unit_day")
+
+
+def expected_cost_mask(df, probs, expedite_cost=180.0,
+                       expedite_effectiveness=1.0, **sim_kw):
+    """Expected-cost decision rule: expedite exactly the shipments whose
+    predicted expected avertable cost exceeds the cost of expediting."""
+    cost_kw = {k: sim_kw[k] for k in _SIM_COST_KEYS if k in sim_kw}
+    exp_cost = (np.asarray(probs, dtype=float) * expedite_effectiveness
+                * expected_avertable_cost(df["units"].to_numpy(), **cost_kw))
+    return exp_cost > expedite_cost
 
 
 def _evaluate(df, mask, expedite_cost=180.0, **sim_kw):
@@ -28,11 +50,18 @@ def _evaluate(df, mask, expedite_cost=180.0, **sim_kw):
     }
 
 
-def cost_minimizing_oracle_mask(df, expedite_cost=180.0, **sim_kw):
+def cost_minimizing_oracle_mask(df, expedite_cost=180.0,
+                                expedite_effectiveness=1.0, **sim_kw):
     """Expedite exactly the shipments whose avertable stockout cost exceeds
-    the cost of expediting them."""
+    the cost of expediting them. Under imperfect effectiveness the
+    expected-cost form of the rule applies: expedite iff
+    effectiveness * avertable_cost > expedite_cost (an expedited shipment
+    pays the expedite cost plus, with probability 1 - effectiveness, the
+    stockout cost anyway). At effectiveness = 1.0 this is the original
+    rule, unchanged."""
     out = shipment_outcomes(df, **sim_kw)
-    return (out["avertable_cost"].to_numpy() > expedite_cost)
+    return (expedite_effectiveness * out["avertable_cost"].to_numpy()
+            > expedite_cost)
 
 
 def compare_policies(df, probs, set_types, scheduled_days,
@@ -46,8 +75,15 @@ def compare_policies(df, probs, set_types, scheduled_days,
                                             expedite_cost, **sim_kw)
     results["uncertainty_aware"] = _evaluate(
         df, (probs >= threshold) | uncertain_mask, expedite_cost, **sim_kw)
+    eff = sim_kw.get("expedite_effectiveness", 1.0)
+    outcome_kw = {k: v for k, v in sim_kw.items()
+                  if k != "expedite_effectiveness"}
+    results["expected_cost"] = _evaluate(
+        df, expected_cost_mask(df, probs, expedite_cost, eff, **outcome_kw),
+        expedite_cost, **sim_kw)
     results["oracle"] = _evaluate(
-        df, cost_minimizing_oracle_mask(df, expedite_cost, **sim_kw),
+        df, cost_minimizing_oracle_mask(df, expedite_cost, eff,
+                                        **outcome_kw),
         expedite_cost, **sim_kw)
     results["no_action"] = _evaluate(df, np.zeros(len(df), dtype=bool),
                                      expedite_cost, **sim_kw)

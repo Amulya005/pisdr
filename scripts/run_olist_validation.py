@@ -24,6 +24,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+from pisdr.config import load_config
 from pisdr.evaluate import classification_metrics
 from pisdr.uncertainty import conformal_threshold, empirical_coverage, classify_sets
 
@@ -32,6 +33,7 @@ def log(*a): print(f"[{time.time()-t0:6.1f}s]", *a, flush=True)
 D = Path("data/external/olist")
 
 def main():
+    cfg = load_config()
     orders = pd.read_csv(D / "olist_orders_dataset.csv",
                          parse_dates=["order_purchase_timestamp",
                                       "order_delivered_customer_date",
@@ -81,11 +83,11 @@ def main():
         ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
                           ("oh", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), cat)])
     model = Pipeline([("prep", prep),
-                      ("gb", HistGradientBoostingClassifier(max_iter=300, random_state=42))])
+                      ("gb", HistGradientBoostingClassifier(max_iter=cfg["model"]["max_iter"], random_state=cfg["experiment"]["seed"]))])
     model.fit(X.iloc[:n_tr], y[:n_tr])
     p_cal = model.predict_proba(X.iloc[n_tr:n_cal])[:, 1]
     p_test = model.predict_proba(X.iloc[n_cal:])[:, 1]
-    q = conformal_threshold(p_cal, y[n_tr:n_cal], alpha=0.10)
+    q = conformal_threshold(p_cal, y[n_tr:n_cal], alpha=cfg["model"]["conformal_alpha"])
     m = classification_metrics(y[n_cal:], p_test)
     cov = empirical_coverage(p_test, y[n_cal:], q)
     unc = float((classify_sets(p_test, q) == "uncertain").mean())

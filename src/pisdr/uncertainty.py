@@ -18,6 +18,26 @@ Prediction-set edge cases, all surfaced explicitly:
 import numpy as np
 
 
+def _validate_probs(probs, name="probs"):
+    arr = np.asarray(probs, dtype=float)
+    if arr.size == 0:
+        raise ValueError(f"{name} must not be empty")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must be finite (no NaN or inf)")
+    if arr.min() < 0.0 or arr.max() > 1.0:
+        raise ValueError(f"{name} must be probabilities in [0, 1]")
+    return arr
+
+
+def _validate_labels(labels, n):
+    arr = np.asarray(labels, dtype=int)
+    if len(arr) != n:
+        raise ValueError("probs and labels must have the same length")
+    if not set(np.unique(arr)) <= {0, 1}:
+        raise ValueError("labels must be binary (0/1)")
+    return arr
+
+
 def conformal_threshold(cal_probs, cal_labels, alpha=0.10):
     """Finite-sample corrected split-conformal quantile: the
     ceil((n+1)(1-alpha))-th smallest nonconformity score. Scores:
@@ -25,8 +45,10 @@ def conformal_threshold(cal_probs, cal_labels, alpha=0.10):
     the calibration sample size n, the threshold is INFINITE (every
     prediction set includes both classes) - clipping the rank to n would
     silently under-cover, so it is never done."""
-    cal_probs = np.asarray(cal_probs, dtype=float)
-    cal_labels = np.asarray(cal_labels, dtype=int)
+    cal_probs = _validate_probs(cal_probs, "cal_probs")
+    cal_labels = _validate_labels(cal_labels, len(cal_probs))
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be in (0, 1)")
     scores = np.where(cal_labels == 1, 1 - cal_probs, cal_probs)
     n = len(scores)
     rank = int(np.ceil((n + 1) * (1 - alpha)))
@@ -37,8 +59,12 @@ def conformal_threshold(cal_probs, cal_labels, alpha=0.10):
 
 def prediction_sets(probs, q):
     """Returns (include_positive, include_negative) boolean arrays. Class c
-    is included when its nonconformity score 1 - p(c) is <= q."""
-    probs = np.asarray(probs, dtype=float)
+    is included when its nonconformity score 1 - p(c) is <= q. q may be
+    +inf (the small-calibration convention: every set includes both
+    classes) but not NaN or negative."""
+    probs = _validate_probs(probs)
+    if np.isnan(q) or q < 0:
+        raise ValueError("conformal threshold q must be >= 0 (or +inf)")
     return (1 - probs) <= q, probs <= q
 
 
@@ -54,8 +80,9 @@ def classify_sets(probs, q):
 
 def empirical_coverage(probs, labels, q):
     """Fraction of cases whose TRUE class is inside the prediction set."""
+    probs = _validate_probs(probs)
+    labels = _validate_labels(labels, len(probs))
     inc_pos, inc_neg = prediction_sets(probs, q)
-    labels = np.asarray(labels, dtype=int)
     covered = np.where(labels == 1, inc_pos, inc_neg)
     return float(covered.mean())
 

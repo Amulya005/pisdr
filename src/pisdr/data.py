@@ -25,9 +25,18 @@ TARGET = "late_delivery_risk"
 
 def load_dataco(path):
     """Load and minimally clean the DataCo CSV. Returns a DataFrame with a
-    parsed order date and a binary target column named `late_delivery_risk`."""
+    parsed order date and a binary target column named `late_delivery_risk`.
+
+    PRIVACY: PII/credential columns (PII_COLUMNS) are dropped HERE, at load
+    time - the earliest processing stage - so no downstream module can
+    receive them, whether or not clean_dataco is also called. (Before the
+    final-hardening pass the drop lived only in clean_dataco while the
+    documentation claimed it happened at load; the implementation now
+    matches the documentation, and tests/test_data_privacy.py pins it.)
+    """
     df = pd.read_csv(path, encoding="latin-1")
     df.columns = [c.strip() for c in df.columns]
+    df = df.drop(columns=[c for c in PII_COLUMNS if c in df.columns])
     df["order_date"] = pd.to_datetime(df["order date (DateOrders)"], errors="coerce")
     df = df.dropna(subset=["order_date"]).sort_values("order_date").reset_index(drop=True)
     df[TARGET] = df["Late_delivery_risk"].astype(int)
@@ -67,8 +76,13 @@ def make_synthetic_shipments(n=4000, seed=42, start="2022-01-01", periods_days=7
 
 
 # Personally identifiable / credential columns present in the raw DataCo file.
-# They are dropped at load time and NEVER used as features or stored in
-# processed outputs (see the data-quality audit, reports/dataco_quality_audit.md).
+# They are dropped inside load_dataco (the earliest processing stage) and
+# again, defensively, in clean_dataco; they are NEVER used as features or
+# stored in processed outputs (see the data-quality audit,
+# reports/dataco_quality_audit.md). Note: dropping direct identifiers is
+# de-identification of direct fields only - quasi-identifiers such as
+# customer city/state remain in the raw file, so the dataset is NOT claimed
+# to be anonymized.
 PII_COLUMNS = [
     "Customer Email", "Customer Password", "Customer Fname", "Customer Lname",
     "Customer Street", "Customer Zipcode", "Product Image",

@@ -3,7 +3,9 @@
 pandas==3.1.1
 numpy==2.5.5
 scikit-learn==1.9.1
+joblib==1.6.0
 PyYAML==6.0.4
 pytest==9.2.0
-# Optional (dashboard / API / alternative boosting): lightgbm, fastapi,
-# uvicorn, streamlit, pyarrow - the pipeline and tests do not require them.
+# App layer (API + its tests):  pip install -r requirements-api.txt
+# Dashboard: streamlit (see requirements-api.txt). Alternative boosting:
+# lightgbm (optional; models.get_models falls back to HistGradientBoosting).

@@ -13,28 +13,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.inspection import permutation_importance
-from sklearn.pipeline import Pipeline
 
+from pisdr.config import load_config
+from pisdr.models import build_dataco_model
 from pisdr.data import load_dataco, clean_dataco, TARGET
-from pisdr.features import dataco_preprocessor, FEATURES_DATACO, add_time_features
+from pisdr.features import FEATURES_DATACO, add_time_features
 from pisdr.splits import temporal_train_cal_test
 
 t0 = time.time()
 def log(*a): print(f"[{time.time()-t0:6.1f}s]", *a, flush=True)
 
 def main():
-    df = add_time_features(clean_dataco(load_dataco("data/raw/DataCoSupplyChainDataset.csv")))
+    cfg = load_config()
+    df = add_time_features(clean_dataco(load_dataco(cfg["data"]["dataco_path"])))
     train, cal, test = temporal_train_cal_test(df)
-    model = Pipeline([("prep", dataco_preprocessor()),
-                      ("gb", HistGradientBoostingClassifier(max_iter=300, random_state=42))])
+    model = build_dataco_model(seed=cfg["experiment"]["seed"],
+                               max_iter=cfg["model"]["max_iter"])
     model.fit(train[FEATURES_DATACO], train[TARGET])
     imps = {}
     for name, part in [("train", train), ("calibration", cal), ("test", test)]:
-        s = part.sample(n=min(4000, len(part)), random_state=42)
+        s = part.sample(n=min(4000, len(part)), random_state=cfg["experiment"]["seed"])
         r = permutation_importance(model, s[FEATURES_DATACO], s[TARGET],
-                                   n_repeats=5, random_state=42,
+                                   n_repeats=5, random_state=cfg["experiment"]["seed"],
                                    scoring="average_precision")
         imps[name] = pd.Series(r.importances_mean, index=FEATURES_DATACO)
         log(f"{name} top5: " + ", ".join(f"{k} {v:.3f}" for k, v in

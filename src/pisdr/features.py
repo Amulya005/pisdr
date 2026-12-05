@@ -50,6 +50,50 @@ EXCLUDED_DATACO = {
 }
 
 
+# --- Authoritative inference contract --------------------------------------
+# The model consumes FEATURES_DATACO. Of those, month/dow are DERIVED from
+# the order date by add_time_features; the rest are raw order-time fields.
+# An inference request therefore supplies the raw fields below plus
+# `order_date`. Training and the API both build model inputs through
+# dataco_feature_frame, so the training/serving contract cannot drift apart
+# (before the hardening pass the API defined its own, different schema -
+# the synthetic demo's - and could never have served the real model).
+FEATURES_DATACO_INPUT_NUMERIC = [
+    "Days for shipment (scheduled)",
+    "Order Item Quantity",
+    "Order Item Discount Rate",
+    "Order Item Total",
+    "Product Price",
+]
+DATACO_INPUT_FIELDS = (FEATURES_DATACO_INPUT_NUMERIC
+                       + FEATURES_DATACO_CATEGORICAL + ["order_date"])
+
+
+def dataco_feature_frame(records):
+    """Build the model-ready feature frame from raw inference/training
+    records (a dict or a list of dicts with DATACO_INPUT_FIELDS).
+
+    Applies the same add_time_features derivation used in training and
+    returns columns in exactly FEATURES_DATACO order. Raises ValueError
+    listing any missing required field; unknown extra fields are ignored.
+    Categorical values unseen in training are handled downstream by the
+    preprocessor's OneHotEncoder(handle_unknown="ignore").
+    """
+    if isinstance(records, dict):
+        records = [records]
+    records = list(records)
+    if not records:
+        raise ValueError("no records supplied")
+    missing = sorted({f for rec in records for f in DATACO_INPUT_FIELDS
+                      if f not in rec})
+    if missing:
+        raise ValueError(f"missing required fields: {missing}")
+    df = pd.DataFrame(records)
+    df["order_date"] = pd.to_datetime(df["order_date"], errors="raise")
+    df = add_time_features(df)
+    return df[FEATURES_DATACO]
+
+
 def dataco_preprocessor():
     """One-hot encode DataCo categoricals, pass numerics through."""
     from sklearn.compose import ColumnTransformer
