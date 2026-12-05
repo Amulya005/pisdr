@@ -1,0 +1,21 @@
+dimension,group,method,n,coverage,nominal,gap,ci_lo,ci_hi,ci_excludes_nominal,mean_set_size,pct_uncertain,pct_empty,q_used,threshold_source,cal_n
+Shipping Mode,Standard Class,pooled,26950,0.9207,0.9,0.0207,0.9174,0.9239,True,1.773,0.7728,0.0,0.6436422275075202,pooled,21695.0
+Shipping Mode,Second Class,pooled,8805,0.7681,0.9,-0.1319,0.7592,0.7768,True,1.027,0.0268,0.0,0.6436422275075202,pooled,6913.0
+Shipping Mode,First Class,pooled,6960,0.9499,0.9,0.0499,0.9445,0.9547,True,1.017,0.0168,0.0,0.6436422275075202,pooled,5518.0
+Shipping Mode,Same Day,pooled,2418,0.938,0.9,0.038,0.9276,0.9469,True,1.88,0.8805,0.0,0.6436422275075202,pooled,1978.0
+Shipping Mode,Standard Class,mondrian,26950,0.9017,0.9,0.0017,0.8981,0.9052,False,1.721,0.721,0.0,0.6326519876044071,group,21695.0
+Shipping Mode,Second Class,mondrian,8805,0.9021,0.9,0.0021,0.8957,0.9081,False,1.522,0.5217,0.0,0.7855601163766543,group,6913.0
+Shipping Mode,First Class,mondrian,6960,0.8945,0.9,-0.0055,0.8871,0.9015,False,0.935,0.0,0.0649,0.1809668404292608,group,5518.0
+Shipping Mode,Same Day,mondrian,2418,0.8825,0.9,-0.0175,0.8691,0.8948,True,1.758,0.7577,0.0,0.6079081721249954,group,1978.0
+Shipping Mode,ALL,pooled,45133,0.8964,0.9,-0.0036,0.8935,0.8991,True,1.516,0.5165,0.0,,,
+Shipping Mode,ALL,mondrian,45133,0.8996,0.9,-0.0004,0.8968,0.9024,False,1.563,0.5729,0.01,,,
+risk_band,0.3-0.5,pooled,28285,0.9264,0.9,0.0264,0.9233,0.9294,True,1.791,0.7911,0.0,0.6436422275075202,pooled,22800.0
+risk_band,p>=0.7,pooled,14401,0.8581,0.9,-0.0419,0.8523,0.8637,True,1.0,0.0,0.0,0.6436422275075202,pooled,11293.0
+risk_band,0.5-0.7,pooled,1957,0.8191,0.9,-0.0809,0.8014,0.8355,True,1.477,0.4768,0.0,0.6436422275075202,pooled,1587.0
+risk_band,p<0.3,pooled,490,0.5939,0.9,-0.3061,0.5498,0.6365,True,1.0,0.0,0.0,0.6436422275075202,pooled,424.0
+risk_band,0.3-0.5,mondrian,28285,0.8999,0.9,-0.0001,0.8963,0.9033,False,1.719,0.7191,0.0,0.6287464095714934,group,22800.0
+risk_band,p>=0.7,mondrian,14401,0.8961,0.9,-0.0039,0.891,0.901,False,1.147,0.1469,0.0,0.7669553388957275,group,11293.0
+risk_band,0.5-0.7,mondrian,1957,0.9152,0.9,0.0152,0.902,0.9267,True,1.738,0.7379,0.0,0.6766950642114399,group,1587.0
+risk_band,p<0.3,mondrian,490,0.8898,0.9,-0.0102,0.859,0.9145,False,1.755,0.7551,0.0,0.7267489645822667,group,424.0
+risk_band,ALL,pooled,45133,0.8964,0.9,-0.0036,0.8935,0.8991,True,1.516,0.5165,0.0,,,
+risk_band,ALL,mondrian,45133,0.8992,0.9,-0.0008,0.8964,0.902,False,1.538,0.5377,0.0,,,

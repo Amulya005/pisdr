@@ -37,3 +37,18 @@ match the demand parameters, and run a sensitivity analysis over
 expedite_cost / daily_demand / safety_stock before drawing any policy
 conclusion on real data. No parameter was retuned after seeing these
 results; doing so silently would invalidate the comparison.
+
+## Reproduction addendum (Dec 5, 2026, final-hardening pass)
+Re-run under the hardened codebase: PR-AUC 0.809 | ROC-AUC 0.734 | Brier
+0.197 | ECE 0.012 | q = 0.644 | coverage 0.896 - the headline metrics
+above reproduce exactly, and reports/dataco_policy_comparison.csv
+reproduces row-for-row. Two figures in the original text above are stale
+relative to that CSV (they predate the Nov 26 split hardening): total
+simulated cost for oracle/no-action/rule-based is 344,512 (not 342,900),
+stockouts 8,283 (not 8,308), point-prediction cost 3,100,480 (not
+3,122,308), uncertainty-aware 7,003,516 (not 7,005,608), uncertain sets
+23,310 of 45,133 (not 23,297). The CSV is authoritative. The run also adds
+the expected_cost policy row: on single orders it expedites nothing
+(expected avertable cost per order < the $180 fee), identical to
+no-action - the same parameter-sensitivity conclusion as above.
+Threshold metrics at 0.5 (new): precision 0.828, recall 0.549, F1 0.660.

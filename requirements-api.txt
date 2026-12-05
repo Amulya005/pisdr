@@ -1,0 +1,13 @@
+# App-layer dependencies (inference API, its integration tests, dashboard).
+# Install AFTER requirements.txt / requirements-lock.txt:
+#   pip install -r requirements-api.txt
+# Before the final-hardening pass these were unpinned "optional" comments in
+# requirements.txt, so the API and dashboard could not be run from the
+# documented install at all. Versions below are the ones the API tests were
+# executed against.
+fastapi==0.124.0
+uvicorn==0.38.0
+pydantic==2.12.5
+httpx==0.28.1
+# Dashboard only (not needed for the API or the test suite):
+streamlit==1.68.0

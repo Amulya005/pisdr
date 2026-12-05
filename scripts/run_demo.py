@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pandas as pd
 
+from pisdr.config import load_config
 from pisdr.data import make_synthetic_shipments, TARGET
 from pisdr.features import add_time_features, feature_matrix, FEATURES_SYNTHETIC
 from pisdr.splits import temporal_train_cal_test, random_split
@@ -24,17 +25,22 @@ from pisdr.policies import compare_policies
 
 
 def main():
+    cfg = load_config()
+    seed = cfg["experiment"]["seed"]
     print("=== PISDR demo - SYNTHETIC data (not real-world results) ===")
-    df = add_time_features(make_synthetic_shipments())
-    train, cal, test = temporal_train_cal_test(df)
+    df = add_time_features(make_synthetic_shipments(seed=seed))
+    train, cal, test = temporal_train_cal_test(
+        df, cal_frac=cfg["experiment"]["cal_frac"],
+        test_frac=cfg["experiment"]["test_frac"])
     print(f"periods: train {len(train)} | calibration {len(cal)} | test {len(test)}")
 
-    model = get_models()["random_forest"]
+    model = get_models(seed=seed)["random_forest"]
     model.fit(feature_matrix(train, FEATURES_SYNTHETIC), train[TARGET])
     p_cal = model.predict_proba(feature_matrix(cal, FEATURES_SYNTHETIC))[:, 1]
     p_test = model.predict_proba(feature_matrix(test, FEATURES_SYNTHETIC))[:, 1]
 
-    q = conformal_threshold(p_cal, cal[TARGET].to_numpy(), alpha=0.10)
+    q = conformal_threshold(p_cal, cal[TARGET].to_numpy(),
+                            alpha=cfg["model"]["conformal_alpha"])
     set_types = classify_sets(p_test, q)
     cov_all = empirical_coverage(p_test, test[TARGET].to_numpy(), q)
     in_shift = test["disruption_window"].to_numpy() == 1
@@ -48,8 +54,9 @@ def main():
     print("test metrics:", {k: round(v, 3) for k, v in
                              classification_metrics(test[TARGET], p_test).items()})
 
-    train_r, test_r = random_split(df)
-    model_r = get_models()["random_forest"]
+    train_r, test_r = random_split(df, test_frac=cfg["experiment"]["test_frac"],
+                                   seed=seed)
+    model_r = get_models(seed=seed)["random_forest"]
     model_r.fit(feature_matrix(train_r, FEATURES_SYNTHETIC), train_r[TARGET])
     p_rand = model_r.predict_proba(feature_matrix(test_r, FEATURES_SYNTHETIC))[:, 1]
     print("RQ1 check - random-split PR-AUC:",
@@ -57,9 +64,18 @@ def main():
           "vs temporal test PR-AUC:",
           round(classification_metrics(test[TARGET], p_test)["pr_auc"], 3))
 
+    sim = cfg["simulator"]
     results, set_report = compare_policies(
         test.reset_index(drop=True), p_test, set_types,
-        test["scheduled_days"].to_numpy())
+        test["scheduled_days"].to_numpy(),
+        rule_min_days=cfg["policies"]["rule_min_days"],
+        threshold=cfg["model"]["threshold"],
+        expedite_cost=sim["expedite_cost"],
+        daily_demand=sim["daily_demand"], safety_stock=sim["safety_stock"],
+        delay_days=sim["delay_days"],
+        stockout_cost_per_unit_day=sim["stockout_cost_per_unit_day"],
+        expedite_effectiveness=sim["expedite_effectiveness"],
+        seed=seed)
     print("prediction sets on test:", set_report)
     table = pd.DataFrame(results).T
     print("\nPolicy comparison (simulated operational outcomes):")

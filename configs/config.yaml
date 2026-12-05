@@ -1,17 +1,45 @@
+# PISDR authoritative configuration.
+# Every experiment, training, evaluation, simulation and API parameter that
+# affects a reported number lives here. Code must read values through
+# pisdr.config.load_config (which validates them) instead of hardcoding.
+# Changing a value here changes behavior without source edits; the effective
+# config is recorded in every model artifact's metadata.
+
 experiment:
   seed: 42
   test_frac: 0.25
+  cal_frac: 0.20
   rolling_splits: 3
+
 model:
+  name: hist_gradient_boosting
+  max_iter: 300
   threshold: 0.5
   conformal_alpha: 0.10
+  # Mondrian (group-conditional) conformal: minimum calibration rows a
+  # group needs for its own threshold; smaller groups fall back to the
+  # pooled threshold (see pisdr.uncertainty.mondrian_thresholds).
+  mondrian_min_cal_size: 50
+
+training:
+  artifact_dir: models
+  model_filename: model.joblib
+  metadata_filename: metadata.json
+  schema_version: 1
+
 simulator:
   daily_demand: 25.0
   safety_stock: 120.0
   delay_days: 6
   expedite_cost: 180.0
   stockout_cost_per_unit_day: 4.0
+  # Probability that expediting actually averts a shipment's lateness
+  # impact. 1.0 reproduces the original (v1) simulator exactly; lower
+  # values model imperfect interventions. See docs/03-methodology.md.
+  expedite_effectiveness: 1.0
+
 policies:
   rule_min_days: 7
+
 data:
   dataco_path: data/raw/DataCoSupplyChainDataset.csv

@@ -1,4 +1,5 @@
 policy,mean_regret,median_regret,worst_regret
+expected_cost,72284.0,84292.0,192692.0
 no_action,195824.0,118158.0,759848.0
 oracle,0.0,0.0,0.0
 point_prediction,920996.0,820200.0,2050500.0

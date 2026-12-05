@@ -58,7 +58,7 @@ next stage; no parameter was tuned after seeing these results.
 
 ## Hypothesis status after this stage
 - H1 (random splits overstate performance): strong form NOT supported
-  on DataCo (corrected gap ~0.017 PR-AUC, ~2% relative, vs the >=10%
+  on DataCo (corrected gap ~0.022 PR-AUC, ~2.7% relative, vs the >=10%
   hypothesized); supported only in the synthetic shift demo.
 - H2 (uncertainty-aware policy lowers regret at equal service level):
   REJECTED on real lots under current definitions (0/36 scenarios).
@@ -90,3 +90,34 @@ sliced by row position and a few orders sharing the exact boundary
 timestamp straddled it). Every experiment was re-run under the hardened
 split; all headline numbers moved by <= 0.003 and no verdict changed.
 Current split sizes: train 99,282 | calibration 36,104 | test 45,133.
+
+## Final-hardening rerun (Dec 5, 2026)
+The full grid was re-run under the hardened codebase (authoritative
+config, shared model builder - same parameter values). Every pre-existing
+policy row in reports/sensitivity_analysis.csv reproduced byte-identically.
+RQ1 reproduced: random-trained PR-AUC 0.831 on the random pre-test slice
+vs 0.809 on the temporal test (inflation ~0.022); temporal-trained 0.809.
+PSI reproduced (max 0.065; predicted-risk PSI 0.007, previously printed
+as 0.009 from the pre-hardening run).
+NEW - the expected-cost policy defined as "the defined next iteration"
+above is now implemented (policies.expected_cost_mask) and included in
+the grid: it is the best active policy in 36/36 scenarios, strictly
+cheaper than point_prediction in 36/36, ties no-action in the 19
+scenarios where doing nothing is optimal, and cuts mean decision regret
+to $72,284 (point prediction $920,996; uncertainty-aware $1,101,074;
+no-action $195,824). Regret is still positive in 20/36 scenarios - the
+oracle headroom is narrowed, not closed. H2's rejection stands for the
+set-membership policy as defined; the expected-cost result is a
+decision-layer redesign, not a rehabilitation of H2.
+
+## Completion addendum (Dec 5, 2026) - H3 is now tested
+The hypothesis status list above records H3 as untested; that is now
+superseded. H3 was tested on the untouched temporal test period
+(reports/h3_summary.md, reports/h3_overlap.csv,
+scripts/run_h3_test.py): the simulator's top-decile high-impact list
+overlaps the classifier's top-decile risk list by 0.099 (ex-ante
+expected impact, 95% CI 0.090-0.108) and 0.180 (realized impact) -
+both far below the 70% bound, with Spearman(risk, expected impact)
+= -0.022. **H3 SUPPORTED.** The classifier's top decile holds only
+18.0% of the test period's total realized avertable cost. H1 and H2
+statuses are unchanged by this addendum.

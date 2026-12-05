@@ -13,9 +13,10 @@ Assumptions (v1, deliberately simple and stated):
 - If a shipment is late, its units arrive `delay_days` late (drawn per event).
 - Demand during the delay is constant at `daily_demand` units/day.
 - A stockout occurs when delay-driven shortfall exceeds on-hand `safety_stock`.
-- Costs: expediting a shipment costs `expedite_cost` and is assumed to
-  prevent that shipment's lateness impact entirely; a stockout costs
-  `stockout_cost_per_unit_day` per unit-day short.
+- Costs: expediting a shipment costs `expedite_cost` and prevents that
+  shipment's lateness impact with probability `expedite_effectiveness`
+  (default 1.0 = the v1 assumption of a perfectly effective intervention);
+  a stockout costs `stockout_cost_per_unit_day` per unit-day short.
 """
 import numpy as np
 import pandas as pd
@@ -39,16 +40,50 @@ def shipment_outcomes(df, daily_demand=25.0, safety_stock=120.0, delay_days=6,
                         index=df.index)
 
 
-def simulate_impacts(df, expedite_cost=180.0, expedited_mask=None, **kw):
-    """Apply a policy's expedite decisions and total the costs. Expediting a
-    shipment costs `expedite_cost` and removes its stockout cost."""
+def expected_avertable_cost(units, daily_demand=25.0, safety_stock=120.0,
+                              delay_days=6, stockout_cost_per_unit_day=4.0):
+    """EXACT expected stockout cost of a late shipment, averaged over the
+    simulator's delay distribution (delay uniform on 1..delay_days) instead
+    of a single random draw. Deterministic - no RNG. This is the quantity
+    an expected-cost decision rule needs: for a shipment with predicted
+    late probability p, the expected avertable cost of acting is
+    p * effectiveness * expected_avertable_cost(units)."""
+    units = np.asarray(units, dtype=float)
+    delays = np.arange(1, delay_days + 1, dtype=float)
+    shortfall = np.clip(delays * daily_demand - safety_stock, 0, None)
+    shortfall_units = np.minimum(shortfall[None, :],
+                                 units.reshape(-1, 1))
+    costs = shortfall_units * delays[None, :] * stockout_cost_per_unit_day
+    return costs.mean(axis=1)
+
+
+def simulate_impacts(df, expedite_cost=180.0, expedited_mask=None,
+                     expedite_effectiveness=1.0, **kw):
+    """Apply a policy's expedite decisions and total the costs.
+
+    Expediting costs `expedite_cost` per shipment. With
+    expedite_effectiveness = 1.0 (the original v1 assumption) expediting
+    always removes the shipment's stockout cost, and outputs are identical
+    to v1. With effectiveness < 1, each expedited shipment averts its cost
+    only with that probability (an independent seeded draw, separate from
+    the delay draws, so delays are unchanged); a failed intervention pays
+    BOTH the expedite cost and the stockout cost. Effectiveness is an
+    assumption, not a measurement - see docs/03."""
+    if not 0.0 < expedite_effectiveness <= 1.0:
+        raise ValueError("expedite_effectiveness must be in (0, 1]")
     out = shipment_outcomes(df, **kw)
     if expedited_mask is None:
         expedited_mask = np.zeros(len(df), dtype=bool)
     expedited_mask = np.asarray(expedited_mask, dtype=bool)
-    incurred = np.where(expedited_mask, 0.0, out["avertable_cost"].to_numpy())
+    if expedite_effectiveness >= 1.0:
+        averted = expedited_mask
+    else:
+        rng = np.random.default_rng(kw.get("seed", 42) + 1_000_003)
+        averted = expedited_mask & (rng.random(len(df))
+                                    < expedite_effectiveness)
+    incurred = np.where(averted, 0.0, out["avertable_cost"].to_numpy())
     cost = np.where(expedited_mask, expedite_cost, 0.0) + incurred
-    stockout = out["stockout"].to_numpy() & ~expedited_mask
+    stockout = out["stockout"].to_numpy() & ~averted
     return pd.DataFrame({"late": out["late"], "expedited": expedited_mask,
                          "delay_days": out["delay_days"], "stockout": stockout,
                          "cost": cost}, index=df.index)

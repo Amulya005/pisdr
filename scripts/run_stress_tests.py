@@ -11,11 +11,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.pipeline import Pipeline
 
+from pisdr.config import load_config
+from pisdr.models import build_dataco_model
 from pisdr.data import load_dataco, clean_dataco, TARGET
-from pisdr.features import (dataco_preprocessor, FEATURES_DATACO,
+from pisdr.features import (FEATURES_DATACO,
                             FEATURES_DATACO_NUMERIC, add_time_features)
 from pisdr.splits import temporal_train_cal_test
 from pisdr.evaluate import classification_metrics
@@ -26,13 +26,14 @@ def log(*a): print(f"[{time.time()-t0:6.1f}s]", *a, flush=True)
 rng = np.random.RandomState(7)
 
 def main():
-    df = add_time_features(clean_dataco(load_dataco("data/raw/DataCoSupplyChainDataset.csv")))
+    cfg = load_config()
+    df = add_time_features(clean_dataco(load_dataco(cfg["data"]["dataco_path"])))
     train, cal, test = temporal_train_cal_test(df)
-    model = Pipeline([("prep", dataco_preprocessor()),
-                      ("gb", HistGradientBoostingClassifier(max_iter=300, random_state=42))])
+    model = build_dataco_model(seed=cfg["experiment"]["seed"],
+                               max_iter=cfg["model"]["max_iter"])
     model.fit(train[FEATURES_DATACO], train[TARGET])
     q = conformal_threshold(model.predict_proba(cal[FEATURES_DATACO])[:, 1],
-                            cal[TARGET].to_numpy(), alpha=0.10)
+                            cal[TARGET].to_numpy(), alpha=cfg["model"]["conformal_alpha"])
     y = test[TARGET].to_numpy()
 
     def assess(name, frame, labels):

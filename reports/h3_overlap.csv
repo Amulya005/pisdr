@@ -1,0 +1,3 @@
+impact_definition,n,k,impact_threshold,impact_n_above,impact_n_tied_at_threshold,risk_threshold,risk_n_above,risk_n_tied_at_threshold,overlap_expected,overlap_ci_lo,overlap_ci_hi,overlap_stable_tiebreak,overlap_inclusive,inclusive_size_impact,inclusive_size_risk,spearman_risk_vs_impact,realized_cost_share_in_risk_decile,realized_cost_share_in_impact_decile
+"expected_avertable_cost (ex-ante, primary)",45133,4514,29.333333333333332,3982,4076,0.9986161203953468,4513,1,0.0986,0.0902,0.1076,0.0992,0.0958,8058,4514,-0.0221,0.1795,0.2621
+"realized_avertable_cost (ex-post, secondary)",45133,4514,24.0,2887,2700,0.9986161203953468,4513,1,0.1797,0.1687,0.1911,0.1823,0.1792,5587,4514,0.1681,0.1795,0.7687
