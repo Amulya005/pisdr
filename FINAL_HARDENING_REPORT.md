@@ -210,6 +210,29 @@ are gitignored and must be supplied locally, as before.
 
 ## 10. Git delivery
 
-Branch `feature/pisdr-final-hardening`; main untouched. Commits:
-(see §10 of the delivered summary / git log). Pull request: see the
-delivered summary for the link or the exact blocker.
+Branch `feature/pisdr-final-hardening`; main untouched (still at
+97740c4). Commits on the branch:
+- 37ad501 - Phases 2-3,5: config authority, PII at load, feature
+  contract, artifact lifecycle + train_model.py, API rewrite, stats
+  hardening, effectiveness + expected-cost policy.
+- ff3f529 - Phases 6-7: dashboard artifact panel, tests 19 -> 70, CI,
+  pandas day_of_week migration.
+- e20ca38 - Phases 8-9: full reruns + reproduction evidence, doc
+  corrections, this report (plus a follow-up commit recording delivery
+  status).
+
+**Pull request: NOT created - blocked, stated plainly.** In this
+environment `git push` over HTTPS fails with "could not read Username
+for 'https://github.com'" (no stored credentials), SSH to github.com is
+connection-reset by the network proxy, and `gh` is not authenticated.
+Nothing was pushed and no PR exists. The complete work is on the local
+branch; from a machine with GitHub access the delivery is exactly:
+
+```bash
+git push -u origin feature/pisdr-final-hardening
+gh pr create --base main --head feature/pisdr-final-hardening \
+  --title "PISDR final hardening: artifact lifecycle, config authority, expected-cost policy" \
+  --body-file FINAL_HARDENING_REPORT.md
+```
+
+Do not merge without Rohit's approval (per the assignment).
