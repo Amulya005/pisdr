@@ -1,0 +1,9 @@
+# What remains unresolved
+
+The original risk score cannot by itself distinguish an expensive, recoverable delay from an inevitable short miss. Phase 7 demonstrated much of the useful severity signal was scheduled duration. New experiments find little stable incremental ranking signal after conditioning on it. The larger operational risk is spending scarce intervention funds when efficacy is poorly known.
+
+The planner can now abstain, reserve capacity and compare joint effectiveness scenarios. Prices, failure losses, eligible windows, daily limits and success remain hypothetical. These results support a planning prototype and negative robustness finding. They do not establish novelty over commercial dispatch systems, real savings, causal impact, an optimal production cadence, three-day recovery or a reliable treatment probability.
+
+The next evidence should come from a prospective pilot. Log immutable original promises, decision time, live eligibility, available quotes, assigned treatment, uptake, failed attempts, final cancellation and receipt, carrier, disruption cluster and actual costs. Randomize feasible actions against a control with recorded assignment probabilities and account for shared capacity or carrier spillovers through cluster assignment where necessary. Include failures in intention-to-treat denominators. Predefine service and cost outcomes, power the comparison using pilot variance and reserve a later period before fitting heterogeneous effects. Avoid defining an observed individual success label from a missing counterfactual.
+
+For interview discussion, explain why solving a forecast objective exactly need not beat greedy in replay, why extreme downside assumptions imply inactivity, and why a public receipt-date replication does not prove recovery. A simple schedule or greedy baseline plus explicit evidence requirements is the defensible default until better information changes the comparison.

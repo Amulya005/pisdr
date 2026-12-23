@@ -1,0 +1,308 @@
+{
+  "outputs": [
+    {
+      "file": "desktop/overview.png",
+      "width": 1440,
+      "height": 1331,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "desktop/shipments.png",
+      "width": 1440,
+      "height": 1484,
+      "clipped": [],
+      "tables": [
+        [
+          1071,
+          1071
+        ]
+      ]
+    },
+    {
+      "file": "desktop/planner.png",
+      "width": 1440,
+      "height": 1672,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "desktop/simulator.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "desktop/break-even.png",
+      "width": 1440,
+      "height": 1424,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "desktop/comparison.png",
+      "width": 1440,
+      "height": 976,
+      "clipped": [],
+      "tables": [
+        [
+          1071,
+          1071
+        ]
+      ]
+    },
+    {
+      "file": "desktop/research.png",
+      "width": 1440,
+      "height": 935,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "scenarios/1-normal-operations.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/2-limited-budget.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/3-severe-shipment-delays.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/4-reduced-effectiveness.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/5-premium-carrier-outage.png",
+      "width": 1440,
+      "height": 2111,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/6-capacity-shortage.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/7-expiring-windows.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "scenarios/8-excessive-conservatism.png",
+      "width": 1440,
+      "height": 2133,
+      "clipped": [],
+      "tables": [
+        [
+          769,
+          769
+        ]
+      ]
+    },
+    {
+      "file": "laptop/overview.png",
+      "width": 1366,
+      "height": 1312,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "laptop/shipments.png",
+      "width": 1366,
+      "height": 1484,
+      "clipped": [],
+      "tables": [
+        [
+          1002,
+          1002
+        ]
+      ]
+    },
+    {
+      "file": "laptop/planner.png",
+      "width": 1366,
+      "height": 1672,
+      "clipped": [],
+      "tables": [
+        [
+          700,
+          700
+        ]
+      ]
+    },
+    {
+      "file": "laptop/simulator.png",
+      "width": 1366,
+      "height": 2116,
+      "clipped": [],
+      "tables": [
+        [
+          700,
+          700
+        ]
+      ]
+    },
+    {
+      "file": "laptop/break-even.png",
+      "width": 1366,
+      "height": 1407,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "laptop/comparison.png",
+      "width": 1366,
+      "height": 976,
+      "clipped": [],
+      "tables": [
+        [
+          1002,
+          1002
+        ]
+      ]
+    },
+    {
+      "file": "laptop/research.png",
+      "width": 1366,
+      "height": 957,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "mobile/overview.png",
+      "width": 390,
+      "height": 2123,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "mobile/shipments.png",
+      "width": 390,
+      "height": 1982,
+      "clipped": [],
+      "tables": [
+        [
+          330,
+          330
+        ]
+      ]
+    },
+    {
+      "file": "mobile/planner.png",
+      "width": 390,
+      "height": 2790,
+      "clipped": [],
+      "tables": [
+        [
+          330,
+          330
+        ]
+      ]
+    },
+    {
+      "file": "mobile/simulator.png",
+      "width": 390,
+      "height": 3342,
+      "clipped": [],
+      "tables": [
+        [
+          330,
+          330
+        ]
+      ]
+    },
+    {
+      "file": "mobile/break-even.png",
+      "width": 390,
+      "height": 2570,
+      "clipped": [],
+      "tables": []
+    },
+    {
+      "file": "mobile/comparison.png",
+      "width": 390,
+      "height": 1158,
+      "clipped": [],
+      "tables": [
+        [
+          330,
+          330
+        ]
+      ]
+    },
+    {
+      "file": "mobile/research.png",
+      "width": 390,
+      "height": 1699,
+      "clipped": [],
+      "tables": []
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,221 @@
+# Proposed source inventory
+
+Snapshot relative to the current branch before staging. Unmarked files are unchanged dependencies and documentation. Only frontend/dist contents qualify for Pages after separate checks and authorization. Local builds, logs, environment files, datasets and models are excluded.
+
+- Untracked `.dockerignore`
+- Modified `.github/workflows/ci.yml`
+- Untracked `.github/workflows/pages.yml`
+- Modified `.gitignore`
+- `FINAL_HARDENING_REPORT.md`
+- Modified `README.md`
+- Untracked `compose.local.yaml`
+- Untracked `compose.yaml`
+- `configs/config.yaml`
+- Untracked `deploy/api.Dockerfile`
+- Untracked `deploy/site.conf`
+- Untracked `deploy/web.Dockerfile`
+- Modified `docs/01-research-foundation.md`
+- `docs/02-data-dictionary.md`
+- `docs/03-methodology.md`
+- `docs/04-causal-assessment.md`
+- Untracked `docs/adaptive_protocol.md`
+- Untracked `docs/audit/desktop/break-even.png`
+- Untracked `docs/audit/desktop/comparison.png`
+- Untracked `docs/audit/desktop/overview.png`
+- Untracked `docs/audit/desktop/planner.png`
+- Untracked `docs/audit/desktop/research.png`
+- Untracked `docs/audit/desktop/shipments.png`
+- Untracked `docs/audit/desktop/simulator.png`
+- Untracked `docs/audit/geometry.json`
+- Untracked `docs/audit/laptop/break-even.png`
+- Untracked `docs/audit/laptop/comparison.png`
+- Untracked `docs/audit/laptop/overview.png`
+- Untracked `docs/audit/laptop/planner.png`
+- Untracked `docs/audit/laptop/research.png`
+- Untracked `docs/audit/laptop/shipments.png`
+- Untracked `docs/audit/laptop/simulator.png`
+- Untracked `docs/audit/mobile/break-even.png`
+- Untracked `docs/audit/mobile/comparison.png`
+- Untracked `docs/audit/mobile/overview.png`
+- Untracked `docs/audit/mobile/planner.png`
+- Untracked `docs/audit/mobile/research.png`
+- Untracked `docs/audit/mobile/shipments.png`
+- Untracked `docs/audit/mobile/simulator.png`
+- Untracked `docs/audit/scenarios/1-normal-operations.png`
+- Untracked `docs/audit/scenarios/2-limited-budget.png`
+- Untracked `docs/audit/scenarios/3-severe-shipment-delays.png`
+- Untracked `docs/audit/scenarios/4-reduced-effectiveness.png`
+- Untracked `docs/audit/scenarios/5-premium-carrier-outage.png`
+- Untracked `docs/audit/scenarios/6-capacity-shortage.png`
+- Untracked `docs/audit/scenarios/7-expiring-windows.png`
+- Untracked `docs/audit/scenarios/8-excessive-conservatism.png`
+- Untracked `docs/demo_walkthrough.md`
+- Untracked `docs/interview_preparation.md`
+- Untracked `docs/phase13_protocol.md`
+- Untracked `docs/product_architecture.md`
+- Untracked `docs/recovery_batch.md`
+- Untracked `docs/research_archive.md`
+- Untracked `docs/reviewed_assets.sha256`
+- Untracked `docs/screenshots/corrected-simulator.png`
+- Untracked `docs/screenshots/intraday-planner.png`
+- Untracked `docs/screenshots/mobile.png`
+- Untracked `docs/screenshots/overview.png`
+- Untracked `docs/screenshots/simulator.png`
+- Untracked `docs/technical_case_study.md`
+- Untracked `frontend/audit.mjs`
+- Untracked `frontend/browser/app.spec.ts`
+- Untracked `frontend/index.html`
+- Untracked `frontend/notices.mjs`
+- Untracked `frontend/package-lock.json`
+- Untracked `frontend/package.json`
+- Untracked `frontend/playwright.config.ts`
+- Untracked `frontend/playwright.synthetic.ts`
+- Untracked `frontend/public/THIRD_PARTY_NOTICES.txt`
+- Untracked `frontend/public/demo.json`
+- Untracked `frontend/public/template.csv`
+- Untracked `frontend/src/main.tsx`
+- Untracked `frontend/src/panels.test.tsx`
+- Untracked `frontend/src/panels.tsx`
+- Untracked `frontend/src/style.css`
+- Untracked `frontend/src/types.ts`
+- Untracked `frontend/tsconfig.json`
+- Untracked `frontend/vite.config.ts`
+- Untracked `reports/ablation_study.md`
+- Untracked `reports/adaptive_allocation_benchmark.csv`
+- Untracked `reports/adaptive_allocation_research.md`
+- Untracked `reports/adaptive_intervals.csv`
+- Untracked `reports/advanced_gap_analysis.md`
+- Untracked `reports/advanced_model_comparison.csv`
+- Untracked `reports/browser_test_results.md`
+- Untracked `reports/business_value.md`
+- Untracked `reports/competitive_advantage.md`
+- `reports/coverage_audit.csv`
+- `reports/coverage_audit_summary.md`
+- Untracked `reports/dashboard_validation.md`
+- `reports/dataco_experiment_summary.md`
+- `reports/dataco_policy_comparison.csv`
+- `reports/dataco_quality_audit.md`
+- `reports/dependence_policy_check.csv`
+- Untracked `reports/dependence_summary.csv`
+- Untracked `reports/deployment_readiness.md`
+- Untracked `reports/effectiveness_uncertainty.md`
+- Untracked `reports/external_validation.md`
+- Untracked `reports/final_independent_corrections.md`
+- Untracked `reports/final_portfolio_assessment.md`
+- Untracked `reports/final_publication_clearance.md`
+- Untracked `reports/final_review.md`
+- `reports/h3_overlap.csv`
+- `reports/h3_summary.md`
+- `reports/importance_stability.csv`
+- `reports/improvements_summary.md`
+- Untracked `reports/intervention_timing.md`
+- Untracked `reports/model_comparison.csv`
+- `reports/mondrian_audit.csv`
+- `reports/mondrian_summary.md`
+- Untracked `reports/numerical_validation.md`
+- Untracked `reports/operational_pilot_design.md`
+- Untracked `reports/paired.csv`
+- Untracked `reports/performance_review.md`
+- Untracked `reports/phase13_completion_review.md`
+- Untracked `reports/phase13_folds.csv`
+- Untracked `reports/phase13_intervals.csv`
+- Untracked `reports/phase7_independent_audit.md`
+- `reports/policy_comparison.csv`
+- Untracked `reports/policy_folds.csv`
+- `reports/policy_regret_summary.csv`
+- Untracked `reports/product_implementation_review.md`
+- Untracked `reports/production_engineering_review.md`
+- Untracked `reports/project_completion_review.md`
+- Untracked `reports/publication_readiness.md`
+- Untracked `reports/recovery_policy_comparison.csv`
+- `reports/recovery_tail.csv`
+- Untracked `reports/release_verification.md`
+- Untracked `reports/research_gap_assessment.md`
+- Untracked `reports/review_capacity.csv`
+- Untracked `reports/robust_policy_comparison.csv`
+- `reports/sensitivity_analysis.csv`
+- `reports/sensitivity_summary.md`
+- Untracked `reports/staging_inventory.md`
+- Untracked `reports/statistical_validation_final.md`
+- `reports/stress_tests.csv`
+- Untracked `reports/three_day_feasibility.md`
+- Untracked `reports/three_day_final_assessment.md`
+- `reports/value_of_information.csv`
+- Untracked `reports/within_schedule.csv`
+- Untracked `reports/within_schedule_analysis.md`
+- `requirements-api.txt`
+- `requirements-lock.txt`
+- `requirements.txt`
+- Untracked `scripts/adaptive.py`
+- `scripts/audit_dataco.py`
+- Untracked `scripts/audit_delay.py`
+- Untracked `scripts/ci_dashboard.py`
+- Untracked `scripts/external13.py`
+- Untracked `scripts/phase13.py`
+- Untracked `scripts/phase7.py`
+- Untracked `scripts/portfolio_load.py`
+- Untracked `scripts/product_benchmark.py`
+- Untracked `scripts/product_demo.py`
+- Untracked `scripts/publication_guard.py`
+- Untracked `scripts/recovery_demo.py`
+- Untracked `scripts/recovery_model.py`
+- Untracked `scripts/recovery_replay.py`
+- Untracked `scripts/review_value.py`
+- `scripts/run_coverage_audit.py`
+- Modified `scripts/run_dataco_experiment.py`
+- `scripts/run_decision_analysis.py`
+- `scripts/run_demo.py`
+- Modified `scripts/run_dependence_analysis.py`
+- `scripts/run_disruption_test.py`
+- `scripts/run_explainability_stability.py`
+- `scripts/run_h3_test.py`
+- `scripts/run_mondrian_audit.py`
+- `scripts/run_olist_validation.py`
+- `scripts/run_sensitivity.py`
+- `scripts/run_stress_tests.py`
+- Untracked `scripts/severity_monitor.py`
+- `scripts/train_model.py`
+- `src/pisdr/__init__.py`
+- `src/pisdr/api.py`
+- `src/pisdr/artifact.py`
+- Untracked `src/pisdr/capacity.py`
+- `src/pisdr/config.py`
+- Untracked `src/pisdr/continuation.py`
+- `src/pisdr/dashboard.py`
+- Modified `src/pisdr/data.py`
+- Untracked `src/pisdr/delay_audit.py`
+- `src/pisdr/drift.py`
+- `src/pisdr/evaluate.py`
+- `src/pisdr/features.py`
+- `src/pisdr/models.py`
+- `src/pisdr/policies.py`
+- Untracked `src/pisdr/product.py`
+- Untracked `src/pisdr/recovery.py`
+- Untracked `src/pisdr/recovery_scoring.py`
+- Untracked `src/pisdr/review_value.py`
+- Untracked `src/pisdr/robust.py`
+- `src/pisdr/simulator.py`
+- `src/pisdr/splits.py`
+- `src/pisdr/uncertainty.py`
+- `tests/conftest.py`
+- `tests/test_artifact_api.py`
+- Untracked `tests/test_capacity.py`
+- `tests/test_config.py`
+- Untracked `tests/test_continuation.py`
+- `tests/test_core.py`
+- Modified `tests/test_data_privacy.py`
+- `tests/test_decision_and_splits.py`
+- Untracked `tests/test_delay_audit.py`
+- `tests/test_feature_contract.py`
+- Untracked `tests/test_final_audit.py`
+- `tests/test_mondrian.py`
+- Untracked `tests/test_phase13_exports.py`
+- Untracked `tests/test_product.py`
+- Untracked `tests/test_public_privacy.py`
+- Untracked `tests/test_publication.py`
+- Untracked `tests/test_recovery_batch.py`
+- Untracked `tests/test_recovery_scoring.py`
+- Untracked `tests/test_review_value.py`
+- Untracked `tests/test_robust.py`
+- `tests/test_stats_edges.py`
+- `tests/test_topk_overlap.py`

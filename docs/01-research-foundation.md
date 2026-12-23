@@ -50,7 +50,7 @@ cost) under temporal distribution shift using leakage-safe validation.
   A negative result is a finding and will be reported as such.
 
 ## Datasets
-- DataCo Smart Supply Chain (Kaggle, CC0) — primary; known leakage traps, audited in W2.
+- DataCo Smart Supply Chain (Kaggle mirror, original DataCo v5 CC BY 4.0) — primary; known leakage traps, audited in W2.
   https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis
 - NY Fed Global Supply Chain Pressure Index — external disruption indicator.
   https://www.newyorkfed.org/research/policy/gscpi

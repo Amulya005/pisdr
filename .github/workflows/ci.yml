@@ -5,24 +5,67 @@ on:
     branches: [main, "feature/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      REQUIRE_PAGES_DIST: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install dependencies (locked core + API layer)
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-lock.txt
-          pip install -r requirements-api.txt
-      - name: Byte-compile all sources
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-lock.txt -r requirements-api.txt
+      - name: Compile Python sources
         run: python -m compileall -q src scripts tests
-      - name: Run test suite
-        run: python -m pytest tests/ -q
-      # The DataCo/Olist raw datasets are gitignored (not in the repo), so
-      # experiment scripts cannot run in CI; the suite covers the full
-      # pipeline on synthetic + fabricated-schema data instead.
+      - name: Install locked frontend dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: TypeScript and third-party licenses
+        run: npm run typecheck && npm run notices:check
+        working-directory: frontend
+      - name: React components
+        run: npm test
+        working-directory: frontend
+      - name: Production build for model-backed browser tests
+        run: npm run build -- --outDir dist-local
+        working-directory: frontend
+      - name: Static Pages build
+        run: npm run static
+        working-directory: frontend
+      - name: Python regressions and required static publication boundary
+        run: python -m pytest tests -q
+      - name: Install browser engines
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+        working-directory: frontend
+      - name: Chromium with isolated synthetic model and files-only Pages preview
+        run: npm run browser:ci
+        working-directory: frontend
+
+      - name: Firefox and WebKit regression with synthetic model
+        working-directory: frontend
+        run: |
+          PISDR_BROWSER=firefox npm run browser:ci
+          PISDR_BROWSER=webkit npm run browser:ci
+      - name: Check frontend dependency tree
+        working-directory: frontend
+        run: npm ls --omit=dev
+      - name: Check Python dependency consistency
+        run: python -m pip check
+      - name: Require a clean publication index
+        run: python scripts/publication_guard.py

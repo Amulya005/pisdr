@@ -1,6 +1,6 @@
 """Data loading for PISDR.
 
-Real data: DataCo Smart Supply Chain (Kaggle, CC0). The loader expects the raw
+Real data: DataCo Smart Supply Chain (Kaggle mirror, original DataCo v5 CC BY 4.0). The loader expects the raw
 CSV in data/raw/ and performs only documented, reproducible cleaning.
 Synthetic data: `make_synthetic_shipments` generates a clearly labeled
 synthetic shipment table with the same schema the pipeline uses, so the full

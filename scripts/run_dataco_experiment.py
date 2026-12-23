@@ -1,4 +1,4 @@
-"""PISDR real-data experiment on DataCo (CC0).
+"""PISDR real-data experiment on DataCo (original v5 CC BY 4.0).
 
 Design (docs/03): three disjoint temporal periods - train / calibration /
 test. Features are pre-outcome only (features.EXCLUDED_DATACO documents every

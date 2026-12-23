@@ -1,0 +1,10 @@
+# Three-day objectives
+
+[Original capacity and lead-time evidence](three_day_feasibility.md) remains applicable. The historical quantity is excess shipping days. No customer promise or causal recovery is inferred.
+
+* Detection at the original 10% quota found 620 of 1,138 severe orders with weighted ranking versus 608 schedule and 1,065 with perfect daily knowledge. More review capacity relaxes the daily count bound but may lower yield.
+* Warning at booking uses scheduled shipping duration as a proxy. Every severe order had a two-day schedule. Zero of 9,213 rolling orders with 72 hours available were severe. Thus zero severe recall at that lead time. Even perfect later information cannot restore lost time. A genuine earlier signal would require pre-booking timestamps, immutable deadlines and linkage.
+* Recovery per attempted action is bounded in expectation by max(.6 × 1, .8 × 3) = 2.4 days even with perfect selection. Over all original 10% review slots the free, certain, capped hindsight ceiling is 2.6433. At 5% it is 2.8662 and at 20% it is 2.3029. These populations differ from fixed daily allocation. No observed recovery is available.
+* At six fixed slots daily the new [replay](adaptive_allocation_benchmark.csv) gives 1784/1620 = 1.1012 expected days per offered slot versus 1679.2/1620 = 1.0365 paced. Per attempt including failures these are 1784/1586 and 1679.2/1525. The incremental 104.8 days costs another 449 fee units and sacrifices 54 late severe captures. Even an unconstrained supply of ideal premium candidates cannot exceed four premium and two basic successes in expectation weighted by probabilities under 24 fee units, giving at most (4 × 2.4 + 2 × .6)/6 = 1.8 expected days per available slot. Six cheap offers yield at most .6 per slot. Five premium offers exceed budget. More resources do not overcome the per-attempt cap.
+
+Reproduce new comparisons with python scripts/adaptive.py. Earlier decision and capacity runs are preserved in [timing](intervention_timing.md) and [capacity](review_capacity.csv). A three-day claim requires new treatment evidence and a different feasible action set.
