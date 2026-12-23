@@ -2,6 +2,8 @@
 
 **Predict delays. Prioritize interventions. Understand when recovery is worth the cost.**
 
+[**Open the live demo**](https://amulya005.github.io/pisdr/) · Choose **Guided demo** to explore eight synthetic scenarios. Try the premium carrier outage, then compare the cost of acting with the cost of waiting. Live inference and CSV uploads require the local app.
+
 A dispatch team has six intervention slots and a limited budget. Should it spend one now on an almost certain one-day delay, or save it for a shipment that could arrive three days late? PISDR estimates delay risk, ranks exposure and compares the cost of acting with the cost of waiting.
 
 ![Executive dashboard showing a synthetic recovery plan and its break-even point](docs/audit/desktop/overview.png)
@@ -52,7 +54,7 @@ The adaptive solver is an offline research comparison. The interactive planner u
 
 - **Prediction** — Python, pandas and scikit-learn. Chronological order-level evaluation with maturity gaps, calibration checks and within-schedule baselines. The optional local artifact predicts line-level risk.
 - **Planning** — FastAPI and multiple-choice dynamic programming. Each arriving batch can choose basic recovery, premium recovery or no action within remaining time, slots and budget. Conditional severity is supplied as a scenario assumption.
-- **Dashboard** — React, TypeScript and Vite behind Nginx. The static version serves eight synthetic scenarios and aggregate comparisons under `/pisdr/` without an API. Pages deployment is disabled.
+- **Dashboard** — React, TypeScript and Vite behind Nginx. The static version serves eight synthetic scenarios and aggregate comparisons under `/pisdr/` without an API. GitHub Pages publishes only the checked static build through a manual workflow on `main`.
 
 [Technical design](docs/product_architecture.md) · [Numerical validation](reports/final_independent_corrections.md) · [Third-party notices](frontend/public/THIRD_PARTY_NOTICES.txt)
 
@@ -85,7 +87,7 @@ python -m pytest tests -q
 
 On Linux CI, add `--with-deps` to the Playwright installation. Both builds validate TypeScript and compare bundled license notices against installed dependencies. After reviewing a dependency change, run `npm run notices:write` from frontend to refresh the notice. To inspect the static build locally, run `python -m http.server 4190 --bind 127.0.0.1 --directory frontend/dist` and open the printed address.
 
-The [proposed source inventory](reports/staging_inventory.md) documents the reviewed files. Only the checked contents of `frontend/dist` are intended for a future Pages artifact.
+The [proposed source inventory](reports/staging_inventory.md) documents the reviewed files. Only the checked contents of `frontend/dist` are published to Pages.
 
 
 Set PISDR_BROWSER to firefox or webkit before running npm run browser:ci to select another browser. Chromium is the default for that script. For optional research replication, place the authorized private DataCo CSV at the location in configs/config.yaml. From the root set OMP_NUM_THREADS and OPENBLAS_NUM_THREADS to 1 and run the following. The scripts regenerate only the new aggregate evidence. Timing columns vary by machine.
@@ -99,6 +101,6 @@ python scripts/adaptive.py
 
 ## Publication and data rights
 
-Read the [privacy clearance](reports/final_publication_clearance.md) before publishing. Keep source records, prediction exports, model artifacts and logs local. The existing Git history contains older outputs outside the proposed inventory.
+The [pre-release privacy audit](reports/final_publication_clearance.md) records the historical exposure and checks that preceded publication. Keep source records, prediction exports, model artifacts and logs local. The existing Git history contains older outputs outside the proposed inventory.
 
 DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS by Fabian Constante, Fernando Silva and António Pereira (2019), [version 5](https://doi.org/10.17632/8gx2fvg2k6.5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Analysis includes cleaning, grouping, derived delay labels, forecasting and simulation. [Olist's Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) is listed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Only noncommercial comparative statistics are reported. No dataset is bundled or licensed by this project.
