@@ -98,13 +98,24 @@ def test_notices_match_locked_runtime():
         assert phrase in notices
 
 
-def test_pages_candidate_only():
+def test_pages_manual_main_only():
     workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8-sig")
-    assert "on:\n  workflow_dispatch:\n" in workflow
-    assert workflow.count("if: ${{ false && github.ref == 'refs/heads/main' }}") == 2
+    assert re.findall(r"^on:\n((?: +.*\n)+)", workflow, re.M) == ["  workflow_dispatch:\n"]
+    gate = "if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}"
+    assert "  candidate:\n    " + gate in workflow
+    assert "  deploy:\n    " + gate + "\n    needs: candidate\n" in workflow
+    assert "        " + gate + "\n        uses: actions/upload-pages-artifact@v4" in workflow
     assert re.findall(r"^ +path: (.+)$", workflow, re.M) == ["frontend/dist"]
-    assert 'REQUIRE_PAGES_DIST: "1"' in workflow
-    assert "Pages at /pisdr/" in workflow
+    assert workflow.count("actions/upload-pages-artifact@") == 1
+    assert workflow.count("actions/deploy-pages@") == 1
+    candidate, deploy = workflow.split("\n  deploy:\n")
+    assert "pages: write" not in candidate and "id-token: write" not in candidate
+    assert "pages: write" in deploy and "id-token: write" in deploy
+    assert "name: github-pages" in deploy and "actions/deploy-pages@v4" in deploy
+    assert 'REQUIRE_PAGES_DIST: "1"' in candidate
+    for check in ("npm run static", "tests/test_publication.py", "python scripts/publication_guard.py",
+                  "Pages at /pisdr/"):
+        assert candidate.index(check) < candidate.index("actions/upload-pages-artifact@")
 
 
 def test_reviewed_static_payload():
