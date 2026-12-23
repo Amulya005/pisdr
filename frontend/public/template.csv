@@ -1,0 +1,2 @@
+order_date,scheduled_days,quantity,discount_rate,order_item_total,product_price,type,shipping_mode,customer_segment,market,order_region,category_name,department_name,hours,severity,minute
+2017-02-15,2.0,3.0,0.0,75.0,25.0,DEBIT,Second Class,Consumer,Pacific Asia,Southeast Asia,Cleats,Apparel,48,2.0,0

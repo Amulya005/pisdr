@@ -26,6 +26,20 @@ from pisdr.policies import compare_policies
 t0 = time.time()
 def log(*a): print(f"[{time.time()-t0:6.1f}s]", *a, flush=True)
 
+def lot_summary(frame):
+    """One pooled row. A lot can be a single line, so never export its key or score."""
+    if len(frame) < 30:
+        raise ValueError("Require at least 30 lots for the public summary")
+    probabilities = ["p_late", "p_max", "p_copula_0.0", "p_copula_0.3",
+                     "p_copula_0.6", "p_copula_0.9"]
+    return pd.DataFrame([{
+        "lots": len(frame), "source_lines": int(frame["n_orders"].sum()),
+        "single_line_lots": int(frame["n_orders"].eq(1).sum()),
+        "late_fraction": frame["late"].mean(),
+        **{"mean_" + key: frame[key].mean() for key in probabilities}
+    }])
+
+
 def main():
     cfg = load_config()
     df = add_time_features(clean_dataco(load_dataco(cfg["data"]["dataco_path"])))
@@ -65,8 +79,8 @@ def main():
             rows.append({"aggregation": label, "policy": pol, **r})
             log(f"{label} / {pol}: cost ${r['total_cost']:,.0f} expedited {r['expedited']}")
     pd.DataFrame(rows).to_csv("reports/dependence_policy_check.csv", index=False)
-    frame.to_csv("reports/dependence_lot_probs.csv", index=False)
-    log("wrote reports/dependence_lot_probs.csv + dependence_policy_check.csv")
+    lot_summary(frame).to_csv("reports/dependence_summary.csv", index=False, float_format="%.6f")
+    log("wrote reports/dependence_summary.csv + dependence_policy_check.csv")
 
 if __name__ == "__main__":
     main()
